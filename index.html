@@ -193,6 +193,11 @@ function toggleTask(id) {
   render();
 }
 
+function deleteTask(id) {
+  tasks = tasks.filter(t => t.id !== id);
+  render();
+}
+
 const input = document.getElementById('task-input');
 const addBtn = document.getElementById('add-btn');
 
