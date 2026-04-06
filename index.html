@@ -180,6 +180,29 @@ function render() {
 }
 
 render();
+
+function addTask(text) {
+  const trimmed = text.trim();
+  if (!trimmed) return;
+  tasks = [...tasks, { id: nextId++, text: trimmed, completed: false }];
+  render();
+}
+
+const input = document.getElementById('task-input');
+const addBtn = document.getElementById('add-btn');
+
+addBtn.addEventListener('click', () => {
+  addTask(input.value);
+  input.value = '';
+  input.focus();
+});
+
+input.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    addTask(input.value);
+    input.value = '';
+  }
+});
   </script>
 </body>
 </html>
