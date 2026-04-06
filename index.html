@@ -211,6 +211,7 @@ input.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
     addTask(input.value);
     input.value = '';
+    input.focus();
   }
 });
   </script>
