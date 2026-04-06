@@ -214,6 +214,50 @@ input.addEventListener('keydown', (e) => {
     input.focus();
   }
 });
+
+// --- Test harness ---
+function runTests() {
+  let passed = 0;
+  let failed = 0;
+
+  function assert(condition, message) {
+    if (condition) {
+      console.log('%c✓ ' + message, 'color: #4caf50');
+      passed++;
+    } else {
+      console.error('✗ ' + message);
+      failed++;
+    }
+  }
+
+  const savedTasks = tasks;
+  const savedNextId = nextId;
+  tasks = [];
+  nextId = 100;
+
+  // Test 1: addTask with category stores the category
+  addTask('Buy milk', 'shopping');
+  assert(tasks.length === 1, 'addTask: task is added');
+  assert(tasks[0].category === 'shopping', 'addTask: category is stored');
+
+  // Test 2: addTask without category defaults to "general"
+  addTask('Do laundry');
+  assert(tasks[1].category === 'general', 'addTask: defaults to "general" when no category given');
+
+  // Test 3: createTaskElement renders a category badge
+  const elem = createTaskElement({ id: 200, text: 'Test task', completed: false, category: 'work' });
+  assert(elem.querySelector('.category-badge') !== null, 'createTaskElement: renders .category-badge');
+  assert(elem.querySelector('.category-badge').textContent === 'work', 'createTaskElement: badge shows category text');
+
+  tasks = savedTasks;
+  nextId = savedNextId;
+  render();
+
+  console.log('--- Tests: ' + passed + ' passed, ' + failed + ' failed ---');
+  return failed === 0;
+}
+
+runTests();
   </script>
 </body>
 </html>
