@@ -34,10 +34,12 @@ h1 {
   display: flex;
   gap: 0.5rem;
   margin-bottom: 1.5rem;
+  flex-wrap: wrap;
 }
 
 #task-input {
   flex: 1;
+  min-width: 0;
   background: #16213e;
   border: 1px solid #2a2a5a;
   border-radius: 8px;
@@ -51,6 +53,20 @@ h1 {
 #task-input::placeholder { color: #5a5a8a; }
 
 #task-input:focus { border-color: #7c6af7; }
+
+#category-select {
+  background: #16213e;
+  border: 1px solid #2a2a5a;
+  border-radius: 8px;
+  color: #e0e0f0;
+  cursor: pointer;
+  font-size: 0.875rem;
+  padding: 0.625rem 0.75rem;
+  outline: none;
+  transition: border-color 200ms;
+}
+
+#category-select:focus { border-color: #7c6af7; }
 
 #add-btn {
   background: #7c6af7;
@@ -107,6 +123,21 @@ ul {
   text-decoration: line-through;
 }
 
+.category-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.category-badge[data-category="general"]  { background: #2a2a5a; color: #9090c0; }
+.category-badge[data-category="work"]     { background: #1a2e1a; color: #6abf6a; }
+.category-badge[data-category="personal"] { background: #2e1a2e; color: #c06ac0; }
+.category-badge[data-category="shopping"] { background: #2e2a1a; color: #c0a06a; }
+
 .delete-btn {
   background: none;
   border: none;
@@ -134,6 +165,12 @@ ul {
     <h1>Todo</h1>
     <div class="input-area">
       <input id="task-input" type="text" placeholder="Add a task..." autocomplete="off" />
+      <select id="category-select" aria-label="Category">
+        <option value="general">General</option>
+        <option value="work">Work</option>
+        <option value="personal">Personal</option>
+        <option value="shopping">Shopping</option>
+      </select>
       <button id="add-btn">Add</button>
     </div>
     <ul id="task-list"></ul>
@@ -159,13 +196,18 @@ function createTaskElement(task) {
   span.className = 'task-text';
   span.textContent = task.text;
 
+  const badge = document.createElement('span');
+  badge.className = 'category-badge';
+  badge.dataset.category = task.category;
+  badge.textContent = task.category;
+
   const btn = document.createElement('button');
   btn.className = 'delete-btn';
   btn.setAttribute('aria-label', 'Delete task');
   btn.textContent = '\u2715';
   btn.addEventListener('click', () => deleteTask(task.id));
 
-  li.append(checkbox, span, btn);
+  li.append(checkbox, span, badge, btn);
   return li;
 }
 
@@ -181,10 +223,10 @@ function render() {
 
 render();
 
-function addTask(text) {
+function addTask(text, category) {
   const trimmed = text.trim();
   if (!trimmed) return;
-  tasks = [...tasks, { id: nextId++, text: trimmed, completed: false }];
+  tasks = [...tasks, { id: nextId++, text: trimmed, completed: false, category: category || 'general' }];
   render();
 }
 
@@ -200,16 +242,17 @@ function deleteTask(id) {
 
 const input = document.getElementById('task-input');
 const addBtn = document.getElementById('add-btn');
+const categorySelect = document.getElementById('category-select');
 
 addBtn.addEventListener('click', () => {
-  addTask(input.value);
+  addTask(input.value, categorySelect.value);
   input.value = '';
   input.focus();
 });
 
 input.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
-    addTask(input.value);
+    addTask(input.value, categorySelect.value);
     input.value = '';
     input.focus();
   }
