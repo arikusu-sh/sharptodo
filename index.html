@@ -188,6 +188,11 @@ function addTask(text) {
   render();
 }
 
+function toggleTask(id) {
+  tasks = tasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
+  render();
+}
+
 const input = document.getElementById('task-input');
 const addBtn = document.getElementById('add-btn');
 
